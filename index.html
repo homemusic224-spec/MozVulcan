@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Investimento MZ</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f3; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .box { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin: 20px; }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        
+        .btn-entrar { background: #0088cc; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-criar { background: #6c757d; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-investir { background: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: #ddd; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: #0088cc; color: white; }
+
+        #dashboard-container, #chat-container, #payment-selection, #payment-details, #retirada-content, #register-container { display: none; }
+        
+        .card-invest { border: 1px solid #eee; padding: 15px; border-radius: 10px; margin-bottom: 15px; background: #fafafa; text-align: center; }
+        .valor-ganho { color: #28a745; font-weight: bold; font-size: 1.2em; }
+        .prazo { color: #555; font-size: 13px; font-weight: bold; margin-top: 5px; }
+        .saldo-box { background: #333; color: gold; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px; }
+        
+        .timer { color: #d9534f; font-weight: bold; font-size: 1.1em; text-align: center; margin: 10px 0; }
+        .dados-conta { background: #f9f9f9; border: 2px dashed #0088cc; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .referral-banner { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; color: #856404; margin-bottom: 15px; }
+        .info-retirada { font-size: 12px; color: #d9534f; font-weight: bold; text-align: center; background: #ffebee; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-container" class="box">
+        <h2 style="text-align: center;">Entrar</h2>
+        <input type="tel" id="loginPhone" placeholder="Número de Telefone" maxlength="9">
+        <input type="password" id="loginCode" placeholder="Código de 6 dígitos" maxlength="6">
+        <button class="btn-entrar" onclick="fazerLogin()">Entrar</button>
+        <p style="text-align: center; font-size: 14px;">Não tem conta? <a href="#" onclick="mostrarRegistro()">Criar Conta</a></p>
+    </div>
+
+    <div id="register-container" class="box">
+        <h2 style="text-align: center;">Criar Conta</h2>
+        <p style="text-align: center; font-size: 13px; color: #28a745;">Ganhe 50 MT de bónus ao se registar!</p>
+        <input type="tel" id="regPhone" placeholder="Número de Telefone" maxlength="9">
+        <input type="password" id="regCode" placeholder="Criar Código (6 dígitos)" maxlength="6">
+        <input type="password" id="regConfirmCode" placeholder="Confirmar Código" maxlength="6">
+        <div style="font-size: 12px; margin: 10px 0;">
+            <input type="checkbox" id="termos"> Eu aceito os termos e condições.
+        </div>
+        <button class="btn-criar" onclick="criarConta()">Registrar e Ganhar Bónus</button>
+        <p style="text-align: center; font-size: 14px;"><a href="#" onclick="mostrarLogin()">Voltar ao Login</a></p>
+    </div>
+
+    <div id="dashboard-container" class="box">
+        <div class="referral-banner">
+            📢 <b>Comissão:</b> Convide amigos e ganhe sobre os investimentos deles!
+        </div>
+
+        <div class="saldo-box">
+            <span>Meu Saldo:</span>
+            <h2 id="meuSaldo">50.00 MT</h2>
+        </div>
+
+        <div class="tabs">
+            <button id="btnTabInv" class="tab-btn active" onclick="switchTab('inv')">Investimento</button>
+            <button id="btnTabRet" class="tab-btn" onclick="switchTab('ret')">Retirada</button>
+        </div>
+        
+        <div id="invest-content">
+            <div class="card-invest">
+                <p>Investir: <b>500 MT</b> <br> Ganha: <span class="valor-ganho">1.100 MT</span></p>
+                <div class="prazo">Duração: 15 dias</div>
+                <button class="btn-investir" onclick="mostrarSelecao()">Investir Agora</button>
+            </div>
+            <div class="card-invest">
+                <p>Investir: <b>1.000 MT</b> <br> Ganha: <span class="valor-ganho">2.100 MT</span></p>
+                <div class="prazo">Duração: 15 dias</div>
+                <button class="btn-investir" onclick="mostrarSelecao()">Investir Agora</button>
+            </div>
+            <div class="card-invest">
+                <p>Investir: <b>2.000 MT</b> <br> Ganha: <span class="valor-ganho">4.400 MT</span></p>
+                <div class="prazo">Duração: 15 dias</div>
+                <button class="btn-investir" onclick="mostrarSelecao()">Investir Agora</button>
+            </div>
+            <div class="card-invest">
+                <p>Investir: <b>5.000 MT</b> <br> Ganha: <span class="valor-ganho">9.500 MT</span></p>
+                <div class="prazo">Duração: 15 dias</div>
+                <button class="btn-investir" onclick="mostrarSelecao()">Investir Agora</button>
+            </div>
+        </div>
+
+        <div id="retirada-content">
+            <div class="info-retirada">
+                ⚠️ Mínimo: 100 MT | Máximo: 50.000 MT <br>
+                Horário: 09:30 às 20:00
+            </div>
+            <input type="number" id="valorLevantar" placeholder="Valor (MT)">
+            <select>
+                <option>Levantar via M-Pesa</option>
+                <option>Levantar via e-Mola</option>
+            </select>
+            <button style="background: #333; color: white; border: none;" onclick="solicitarLevantamento()">Solicitar Levantamento</button>
+        </div>
+
+        <button onclick="abrirChat()" style="background: #6c757d; color: white; margin-top: 20px;">Suporte Online</button>
+    </div>
+
+    <div id="payment-selection" class="box">
+        <h3 style="text-align: center;">Escolha o Método</h3>
+        <button style="background: #ffc107; color: black;" onclick="mostrarDados('emola')">Via e-Mola</button>
+        <button style="background: #d9534f; color: white;" onclick="mostrarDados('mpesa')">Via M-Pesa</button>
+        <button onclick="voltarDash()" style="background:none; color: gray;">Voltar</button>
+    </div>
+
+    <div id="payment-details" class="box">
+        <div class="timer">Expira em: <span id="count">05:00</span></div>
+        <div id="dados-emola" class="dados-conta" style="display:none;">
+            <p><b>Operador:</b> e-Mola</p>
+            <p><b>Número:</b> <span style="color: blue; font-weight: bold;">869837094</span></p>
+            <p><b>Nome:</b> SAMUEL PAULO FRANCISCO</p>
+        </div>
+        <div id="dados-mpesa" class="dados-conta" style="display:none;">
+            <p><b>Operador:</b> M-Pesa</p>
+            <p><b>Número:</b> <span style="color: blue; font-weight: bold;">842250940</span></p>
+            <p><b>Nome:</b> SAMUEL FRANCISCO</p>
+        </div>
+        <button class="btn-entrar" onclick="abrirChat()">Já transferi / Enviar Recibo</button>
+    </div>
+
+    <div id="chat-container" class="box">
+        <h3>Suporte Online</h3>
+        <div id="messages" style="height: 200px; overflow-y: auto; border-bottom: 1px solid #ddd; margin-bottom: 10px;"></div>
+        <input type="text" id="msgInput" placeholder="Mensagem...">
+        <button class="btn-entrar" onclick="enviarMensagem()">Enviar</button>
+        <button onclick="voltarDash()" style="background:none; border:none; color: gray;">Voltar</button>
+    </div>
+
+    <script>
+        // Simulando banco de dados local
+        let contaCriada = false;
+        let telefoneSalvo = "";
+        let codigoSalvo = "";
+        let countdown;
+
+        function mostrarRegistro() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('register-container').style.display = 'block';
+        }
+
+        function mostrarLogin() {
+            document.getElementById('register-container').style.display = 'none';
+            document.getElementById('login-container').style.display = 'block';
+        }
+
+        function criarConta() {
+            const fone = document.getElementById('regPhone').value;
+            const code = document.getElementById('regCode').value;
+            const confirm = document.getElementById('regConfirmCode').value;
+            const termos = document.getElementById('termos').checked;
+
+            if (fone.length < 9) return alert("Número inválido.");
+            if (code.length < 6) return alert("O código deve ter 6 dígitos.");
+            if (code !== confirm) return alert("Os códigos não coincidem!");
+            if (!termos) return alert("Aceite os termos.");
+
+            // Salva os dados (apenas nesta sessão)
+            telefoneSalvo = fone;
+            codigoSalvo = code;
+            contaCriada = true;
+
+            alert("Conta criada com sucesso! Você ganhou 50 MT de bónus.");
+            mostrarLogin();
+        }
+
+        function fazerLogin() {
+            const fone = document.getElementById('loginPhone').value;
+            const code = document.getElementById('loginCode').value;
+
+            if (!contaCriada) {
+                alert("Erro: Este número não possui conta. Clique em 'Criar Conta' primeiro.");
+                return;
+            }
+
+            if (fone === telefoneSalvo && code === codigoSalvo) {
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('dashboard-container').style.display = 'block';
+            } else {
+                alert("Número ou código incorretos.");
+            }
+        }
+
+        function solicitarLevantamento() {
+            const valor = parseFloat(document.getElementById('valorLevantar').value);
+            const agora = new Date();
+            const hora = agora.getHours();
+            const min = agora.getMinutes();
+            const tempoAtual = hora + (min / 60);
+
+            if (isNaN(valor) || valor < 100 || valor > 50000) {
+                alert("Valor inválido! O mínimo é 100 MT e o máximo é 50.000 MT.");
+                return;
+            }
+
+            if (tempoAtual < 9.5 || tempoAtual > 20) {
+                alert("Horário de levantamento indisponível. Tente entre as 09:30 e as 20:00.");
+                return;
+            }
+
+            alert("Pedido de levantamento de " + valor + " MT enviado com sucesso! Aguarde o processamento.");
+        }
+
+        function switchTab(tab) {
+            document.getElementById('invest-content').style.display = (tab === 'inv') ? 'block' : 'none';
+            document.getElementById('retirada-content').style.display = (tab === 'ret') ? 'block' : 'none';
+            document.getElementById('btnTabInv').classList.toggle('active', tab === 'inv');
+            document.getElementById('btnTabRet').classList.toggle('active', tab === 'ret');
+        }
+
+        function mostrarSelecao() {
+            document.querySelectorAll('.box').forEach(b => b.style.display = 'none');
+            document.getElementById('payment-selection').style.display = 'block';
+        }
+
+        function mostrarDados(tipo) {
+            document.getElementById('payment-selection').style.display = 'none';
+            document.getElementById('payment-details').style.display = 'block';
+            document.getElementById('dados-emola').style.display = (tipo === 'emola') ? 'block' : 'none';
+            document.getElementById('dados-mpesa').style.display = (tipo === 'mpesa') ? 'block' : 'none';
+            iniciarTimer(300);
+        }
+
+        function iniciarTimer(duration) {
+            clearInterval(countdown);
+            let timer = duration;
+            countdown = setInterval(() => {
+                let m = parseInt(timer / 60, 10);
+                let s = parseInt(timer % 60, 10);
+                document.querySelector('#count').textContent = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+                if (--timer < 0) { clearInterval(countdown); voltarDash(); }
+            }, 1000);
+        }
+
+        function voltarDash() {
+            document.querySelectorAll('.box').forEach(b => b.style.display = 'none');
+            document.getElementById('dashboard-container').style.display = 'block';
+            clearInterval(countdown);
+        }
+
+        function abrirChat() {
+            document.querySelectorAll('.box').forEach(b => b.style.display = 'none');
+            document.getElementById('chat-container').style.display = 'block';
+        }
+
+        function enviarMensagem() {
+            const msg = document.getElementById('msgInput').value;
+            if (msg) {
+                document.getElementById('messages').innerHTML += `<p><b>Eu:</b> ${msg}</p>`;
+                document.getElementById('msgInput').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
